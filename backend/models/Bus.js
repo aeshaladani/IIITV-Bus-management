@@ -24,8 +24,9 @@ const busSchema = new mongoose.Schema({
   },
   totalSeats: {
     type: Number,
-    required: true,
-    default: 40
+  required: true,
+  default: 40,
+  min: 1
   },
   availableSeats: {
     type: Number,

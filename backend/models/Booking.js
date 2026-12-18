@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const bookingSchema = new mongoose.Schema({
@@ -30,6 +31,22 @@ const bookingSchema = new mongoose.Schema({
   }
 });
 
-bookingSchema.index({ student: 1, bus: 1, bookingDate: 1 }, { unique: true });
+// Prevent duplicate active bookings, but allow rebooking after cancellation.
+bookingSchema.index(
+  { student: 1, bus: 1, bookingDate: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'confirmed' }
+  }
+);
+
+// Prevent two confirmed bookings from using the same seat on the same date.
+bookingSchema.index(
+  { bus: 1, bookingDate: 1, seatNumber: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'confirmed' }
+  }
+);
 
 module.exports = mongoose.model('Booking', bookingSchema);

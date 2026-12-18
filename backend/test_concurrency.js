@@ -20,14 +20,14 @@ async function attemptBooking(token, label) {
       { busId: BUS_ID, bookingDate: BOOKING_DATE },
       { headers: { Authorization: `Bearer ${token}` } }
     );
-    console.log(`✅ ${label} SUCCEEDED - Seat #${response.data.seatNumber}`);
+    console.log(` ${label} SUCCEEDED - Seat #${response.data.seatNumber}`);
   } catch (error) {
-    console.log(`❌ ${label} FAILED - ${error.response?.data?.message || error.message}`);
+    console.log(` ${label} FAILED - ${error.response?.data?.message || error.message}`);
   }
 }
 
 async function runTest() {
-  console.log('🧪 Firing 2 simultaneous booking requests for the SAME last seat...\n');
+  console.log('Firing 2 simultaneous booking requests for the SAME last seat...\n');
 
   // Promise.all fires both requests at virtually the same instant
   await Promise.all([
@@ -35,8 +35,8 @@ async function runTest() {
     attemptBooking(STUDENT_2_TOKEN, 'Student 2')
   ]);
 
-  console.log('\n📋 Expected result: ONE should succeed, ONE should fail with "No seats available"');
-  console.log('❌ If BOTH succeed, the transaction is not working correctly');
+  console.log('\n Expected result: ONE should succeed, ONE should fail with "No seats available"');
+  console.log(' If BOTH succeed, the transaction is not working correctly');
 }
 
 runTest();

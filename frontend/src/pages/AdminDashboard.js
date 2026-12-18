@@ -38,21 +38,23 @@ const AdminDashboard = () => {
   }, []);
 
   const fetchAllData = async () => {
-  try {
-    const [busesRes, bookingsRes, complaintsRes, driversRes] = await Promise.all([
-      busAPI.getAllBuses(),
-      bookingAPI.getAllBookings(),
-      complaintAPI.getAllComplaints(),
-      busAPI.getDriversList()
-    ]);
+  const [busesRes, bookingsRes, complaintsRes, driversRes] = await Promise.allSettled([
+    busAPI.getAllBuses(),
+    bookingAPI.getAllBookings(),
+    complaintAPI.getAllComplaints(),
+    busAPI.getDriversList()
+  ]);
 
-    setBuses(busesRes.data);
-    setBookings(bookingsRes.data);
-    setComplaints(complaintsRes.data);
-    setDrivers(driversRes.data);
-  } catch (error) {
-    toast.error('Failed to fetch data');
-  }
+  if (busesRes.status === 'fulfilled') setBuses(busesRes.value.data);
+  if (bookingsRes.status === 'fulfilled') setBookings(bookingsRes.value.data);
+  if (complaintsRes.status === 'fulfilled') setComplaints(complaintsRes.value.data);
+  if (driversRes.status === 'fulfilled') setDrivers(driversRes.value.data);
+
+  [busesRes, bookingsRes, complaintsRes, driversRes].forEach((r, i) => {
+    if (r.status === 'rejected') {
+      console.error(`Call ${i} failed:`, r.reason.response?.data || r.reason.message);
+    }
+  });
 };
 
   const handleBusSubmit = async (e) => {

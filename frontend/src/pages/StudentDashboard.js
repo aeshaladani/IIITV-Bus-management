@@ -61,25 +61,28 @@ const StudentDashboard = () => {
   }, [selectedBus, bookingDate]); 
 
   const fetchData = async () => {
-    try {
-      const [busesRes, bookingsRes, notificationsRes, complaintsRes, contactsRes] = await Promise.all([
-        busAPI.getAllBuses(),
-        bookingAPI.getMyBookings(),
-        notificationAPI.getMyNotifications(),
-        complaintAPI.getMyComplaints(),
-        contactAPI.getContacts()
-      ]);
+  const results = await Promise.allSettled([
+    busAPI.getAllBuses(),
+    bookingAPI.getMyBookings(),
+    notificationAPI.getMyNotifications(),
+    complaintAPI.getMyComplaints(),
+    contactAPI.getContacts()
+  ]);
 
-      setBuses(busesRes.data);
-      setBookings(bookingsRes.data);
-      setNotifications(notificationsRes.data);
-      setComplaints(complaintsRes.data);
-      setContacts(contactsRes.data);
-    } catch (error) {
-      toast.error('Failed to fetch data');
+  const [busesRes, bookingsRes, notificationsRes, complaintsRes, contactsRes] = results;
+
+  if (busesRes.status === 'fulfilled') setBuses(busesRes.value.data);
+  if (bookingsRes.status === 'fulfilled') setBookings(bookingsRes.value.data);
+  if (notificationsRes.status === 'fulfilled') setNotifications(notificationsRes.value.data);
+  if (complaintsRes.status === 'fulfilled') setComplaints(complaintsRes.value.data);
+  if (contactsRes.status === 'fulfilled') setContacts(contactsRes.value.data);
+
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') {
+      console.error(`Call ${i} failed:`, r.reason.response?.data || r.reason.message);
     }
-  };
-
+  });
+};
   // Get next 30 days that match bus operating days
   const getAvailableDatesForBus = (bus) => {
     if (!bus.daysOfOperation || bus.daysOfOperation.length === 0) {
